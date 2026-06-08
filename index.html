@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Law Management System</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f4f4f4;
+}
+
+nav {
+    background: #1a237e;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 15px;
+}
+
+nav a {
+    color: white;
+    cursor: pointer;
+}
+
+.container {
+    padding: 20px;
+}
+
+form {
+    background: white;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+input, button {
+    display: block;
+    margin: 10px 0;
+    padding: 10px;
+    width: 100%;
+}
+
+table {
+    width: 100%;
+    background: white;
+    border-collapse: collapse;
+}
+
+td, th {
+    border: 1px solid #ddd;
+    padding: 10px;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <h2>Law Firm</h2>
+    <ul>
+        <li><a onclick="showPage('home')">Home</a></li>
+        <li><a onclick="showPage('clients')">Clients</a></li>
+        <li><a onclick="showPage('cases')">Cases</a></li>
+    </ul>
+</nav>
+
+<!-- HOME -->
+<section id="home" class="container">
+    <h1>Welcome to Law Management System</h1>
+</section>
+
+<!-- CLIENTS -->
+<section id="clients" class="container hidden">
+
+<h2>Add Client</h2>
+
+<form id="clientForm">
+    <input type="text" id="name" placeholder="Client Name">
+    <input type="text" id="email" placeholder="Email">
+    <button type="submit">Save Client</button>
+</form>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="clientTable"></tbody>
+</table>
+
+</section>
+
+<!-- CASES -->
+<section id="cases" class="container hidden">
+
+<h2>Add Case</h2>
+
+<form id="caseForm">
+    <input type="text" id="caseTitle" placeholder="Case Title">
+    <input type="text" id="caseClient" placeholder="Client Name">
+    <button type="submit">Save Case</button>
+</form>
+
+<table>
+<thead>
+<tr>
+<th>Title</th>
+<th>Client</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="caseTable"></tbody>
+</table>
+
+</section>
+
+<script>
+let clients = JSON.parse(localStorage.getItem("clients")) || [];
+let cases = JSON.parse(localStorage.getItem("cases")) || [];
+
+let editClientIndex = null;
+let editCaseIndex = null;
+
+// NAVIGATION
+function showPage(page) {
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById("clients").classList.add("hidden");
+    document.getElementById("cases").classList.add("hidden");
+
+    document.getElementById(page).classList.remove("hidden");
+}
+
+// DISPLAY CLIENTS
+function displayClients() {
+    const table = document.getElementById("clientTable");
+    table.innerHTML = "";
+
+    clients.forEach((c, i) => {
+        table.innerHTML += `
+        <tr>
+            <td>${c.name}</td>
+            <td>${c.email}</td>
+            <td>
+                <button onclick="editClient(${i})">Edit</button>
+                <button onclick="deleteClient(${i})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+// ADD / EDIT CLIENT
+document.getElementById("clientForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+
+    if(name === "" || email === "") return alert("Fill all fields");
+
+    if(editClientIndex === null){
+        clients.push({name, email});
+    } else {
+        clients[editClientIndex] = {name, email};
+        editClientIndex = null;
+    }
+
+    localStorage.setItem("clients", JSON.stringify(clients));
+    this.reset();
+    displayClients();
+});
+
+// EDIT CLIENT
+function editClient(i){
+    document.getElementById("name").value = clients[i].name;
+    document.getElementById("email").value = clients[i].email;
+    editClientIndex = i;
+}
+
+// DELETE CLIENT
+function deleteClient(i){
+    clients.splice(i,1);
+    localStorage.setItem("clients", JSON.stringify(clients));
+    displayClients();
+}
+
+// DISPLAY CASES
+function displayCases(){
+    const table = document.getElementById("caseTable");
+    table.innerHTML = "";
+
+    cases.forEach((c, i)=>{
+        table.innerHTML += `
+        <tr>
+            <td>${c.title}</td>
+            <td>${c.client}</td>
+            <td>
+                <button onclick="editCase(${i})">Edit</button>
+                <button onclick="deleteCase(${i})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+// ADD / EDIT CASE
+document.getElementById("caseForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let title = document.getElementById("caseTitle").value;
+    let client = document.getElementById("caseClient").value;
+
+    if(title === "" || client === "") return alert("Fill all fields");
+
+    if(editCaseIndex === null){
+        cases.push({title, client});
+    } else {
+        cases[editCaseIndex] = {title, client};
+        editCaseIndex = null;
+    }
+
+    localStorage.setItem("cases", JSON.stringify(cases));
+    this.reset();
+    displayCases();
+});
+
+// EDIT CASE
+function editCase(i){
+    document.getElementById("caseTitle").value = cases[i].title;
+    document.getElementById("caseClient").value = cases[i].client;
+    editCaseIndex = i;
+}
+
+// DELETE CASE
+function deleteCase(i){
+    cases.splice(i,1);
+    localStorage.setItem("cases", JSON.stringify(cases));
+    displayCases();
+}
+
+// INIT
+displayClients();
+displayCases();
+</script>
+
+</body>
+</html>  
